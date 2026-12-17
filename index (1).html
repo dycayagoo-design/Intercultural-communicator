@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>Intercultural Communication Practice Bot</title>
+  <style>
+    :root {
+      --navy:#172554; --blue:#2563eb; --sky:#eff6ff; --ink:#172033;
+      --muted:#64748b; --line:#dbe4f0; --paper:#fff; --bg:#f4f7fb;
+      --green:#15803d; --amber:#b45309;
+    }
+    * { box-sizing:border-box }
+    body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:linear-gradient(120deg,#172554,#1d4ed8); color:#fff; padding:28px 20px 34px; }
+    .wrap { max-width:980px; margin:auto; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:.72rem; opacity:.8; font-weight:800; }
+    h1 { margin:8px 0; font-size:clamp(1.7rem,4vw,2.55rem); line-height:1.12; }
+    header p { margin:8px 0 0; max-width:680px; color:#dbeafe; line-height:1.55; }
+    main { max-width:980px; margin:-18px auto 40px; padding:0 16px; }
+    .scenario { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 8px 30px #17255412; }
+    .scenario-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .tag { background:#dbeafe; color:#1e40af; border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:800; }
+    .scenario h2 { margin:12px 0 8px; font-size:1.45rem; }
+    .scenario-desc { color:var(--muted); line-height:1.5; margin:0 0 16px; }
+    .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .fact { background:#f8fafc; border:1px solid #e8eef6; padding:12px; border-radius:12px; }
+    .fact b { display:block; font-size:.75rem; color:#475569; margin-bottom:5px; }
+    .fact span { font-size:.92rem; line-height:1.4; }
+    .goal { margin-top:12px; padding:12px 14px; background:#eff6ff; border-left:4px solid var(--blue); border-radius:8px; line-height:1.45; }
+    .chat { margin-top:18px; background:var(--paper); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 8px 30px #1725540d; }
+    .chat-head { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); }
+    .chat-head strong { font-size:.98rem; }
+    .status { color:var(--green); font-size:.78rem; font-weight:700; }
+    #messages { min-height:270px; max-height:460px; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:13px; }
+    .msg { max-width:min(82%,680px); padding:12px 14px; border-radius:14px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .bot { align-self:flex-start; background:#f1f5f9; border:1px solid #e2e8f0; border-bottom-left-radius:4px; }
+    .student { align-self:flex-end; background:#2563eb; color:white; border-bottom-right-radius:4px; }
+    .sender { display:block; font-size:.7rem; font-weight:800; letter-spacing:.04em; opacity:.72; margin-bottom:4px; text-transform:uppercase; }
+    .composer { padding:14px; border-top:1px solid var(--line); background:#fbfdff; }
+    .input-row { display:flex; gap:9px; }
+    textarea { flex:1; min-height:52px; max-height:140px; resize:vertical; border:1px solid #cbd5e1; border-radius:12px; padding:13px; font:inherit; outline:none; }
+    textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px #2563eb20; }
+    button { border:0; border-radius:11px; padding:0 18px; background:var(--blue); color:white; font:inherit; font-weight:800; cursor:pointer; }
+    button:hover { filter:brightness(.94) }
+    button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px }
+    .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:11px; }
+    .tools button { padding:8px 12px; background:#e2e8f0; color:#1e293b; font-size:.82rem; }
+    .tools button.primary { background:#dbeafe; color:#1d4ed8; }
+    .help { margin:10px 2px 0; font-size:.78rem; color:var(--muted); line-height:1.5; }
+    .feedback { margin:14px 0 0; padding:16px; border-radius:14px; background:#f0fdf4; border:1px solid #bbf7d0; line-height:1.55; }
+    .feedback h3 { margin:0 0 8px; color:#166534; }
+    .feedback p { margin:7px 0; }
+    footer { text-align:center; color:var(--muted); font-size:.78rem; padding:0 16px 30px; }
+    @media (max-width:650px) {
+      .facts { grid-template-columns:1fr; }
+      .fact { display:flex; gap:9px; align-items:baseline; }
+      .fact b { min-width:105px; margin:0; }
+      .msg { max-width:94%; }
+      .input-row { flex-direction:column; }
+      .input-row button { min-height:46px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">B1–B2 English · Grades 10–11</div>
+    <h1>🌍 Intercultural Communication<br>Practice Bot</h1>
+    <p>Practice real-life conversations, notice cultural expectations, and learn to communicate politely and confidently across cultures.</p>
+  </div>
+</header>
+<main>
+  <section class="scenario" aria-labelledby="scenarioTitle">
+    <div class="scenario-top">
+      <span class="tag" id="cultureTag">🇬🇧 United Kingdom</span>
+      <span class="tag">Scenario <span id="scenarioNumber">1</span></span>
+    </div>
+    <h2 id="scenarioTitle">A Dinner in the UK</h2>
+    <p class="scenario-desc" id="scenarioDescription"></p>
+    <div class="facts">
+      <div class="fact"><b>👤 Your role</b><span id="studentRole"></span></div>
+      <div class="fact"><b>🤖 My role</b><span id="botRole"></span></div>
+      <div class="fact"><b>🎯 Your goal</b><span id="studentGoalShort"></span></div>
+    </div>
+    <div class="goal"><strong>Situation:</strong> <span id="situation"></span></div>
+  </section>
+
+  <section class="chat" aria-label="Conversation">
+    <div class="chat-head">
+      <strong>💬 Conversation</strong>
+      <span class="status">● Role-play active</span>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+    <div class="composer">
+      <div class="input-row">
+        <textarea id="studentInput" placeholder="Write your reply in English..." aria-label="Your message"></textarea>
+        <button id="sendButton">Send ↗</button>
+      </div>
+      <div class="tools">
+        <button class="primary" id="hintButton">/hint</button>
+        <button id="analyzeButton">/analyze</button>
+        <button id="newButton">/new scenario</button>
+      </div>
+      <p class="help">Commands: <b>/hint</b> for a subtle tip · <b>/analyze</b> for feedback · <b>/new</b> for another culture. Press Ctrl/⌘ + Enter to send.</p>
+    </div>
+  </section>
+  <section id="feedback" aria-live="polite"></section>
+</main>
+<footer>Runs locally in your browser. No account, API key, server, or student data collection.</footer>
+<script>
+(() => {
+  const scenarios = [
+    {
+      culture:"🇬🇧 United Kingdom", title:"A Dinner in the UK",
+      description:"You are an exchange student staying with a British host family.",
+      studentRole:"Exchange student", botRole:"Your friendly but traditional host parent",
+      goal:"Politely refuse another helping of food.", shortGoal:"Refuse more food politely",
+      situation:"We've just finished a delicious Sunday roast. I've noticed your empty plate and brought more food.",
+      opening:"Oh, you hardly ate anything! Would you like some more roast potatoes and Yorkshire pudding? There's plenty left!",
+      trap:"A blunt refusal can sound unnecessarily harsh. A softer response often includes appreciation and a brief explanation.",
+      cues:["no","don't want","do not want","shut up","leave me","i hate"],
+      reactions:[
+        "Oh! I see. Have I offered you something you don't like? You sound rather unhappy about it.",
+        "I beg your pardon? I was only trying to be hospitable. Is there a nicer way you could put that?"
+      ],
+      positive:["thank","please","delicious","lovely","kind","appreciate","full","enough","wonderful","really good"],
+      model:"Thank you, it was delicious, but I'm quite full. I really appreciate it!",
+      next:"That's absolutely fine! I'm glad you enjoyed it. Would you like some tea instead?"
+    },
+    {
+      culture:"🇯🇵 Japan", title:"Finding a Train Station",
+      description:"You are a tourist visiting a busy Japanese city for the first time.",
+      studentRole:"Tourist", botRole:"An elderly local resident",
+      goal:"Ask politely for directions to the train station.", shortGoal:"Ask for directions politely",
+      situation:"I'm walking slowly through a quiet neighbourhood. You need to find the nearest train station.",
+      opening:"Good afternoon. Is there something I can help you with?",
+      trap:"Starting abruptly and making a demand may feel too direct. A greeting and a brief apology for interrupting help soften the request.",
+      cues:["where is","tell me","you must","hey","give me"],
+      reactions:[
+        "Oh, hello. I'm sorry, could you say that a little more politely? I wasn't expecting such a direct question.",
+        "I'm afraid I didn't quite catch that. Perhaps you could start by getting my attention more gently?"
+      ],
+      positive:["excuse me","sorry","hello","good afternoon","could","would","please","thank"],
+      model:"Excuse me, I'm sorry to bother you. Could you please tell me how to get to the train station?",
+      next:"Of course. Walk straight ahead and turn left at the next traffic light. You should see the station."
+    },
+    {
+      culture:"🇺🇸 United States", title:"A Deadline Extension",
+      description:"You have recently joined an American company as a junior team member.",
+      studentRole:"New employee", botRole:"Your team manager",
+      goal:"Request a short deadline extension and explain why, while suggesting a solution.", shortGoal:"Request more time clearly",
+      situation:"A report is due tomorrow, but an unexpected technical problem has delayed your work. You need to discuss it with your manager.",
+      opening:"Hi! How is the report coming along? Are we still on track for tomorrow?",
+      trap:"Being so indirect or formal that the request and reason are unclear can make workplace communication difficult. Be respectful, clear, and solution-focused.",
+      cues:["maybe","whatever","not my problem","you have to","i can't do it"],
+      reactions:[
+        "I'm not quite sure what you're asking for. Could you explain the situation and tell me what you need?",
+        "Thanks for letting me know, but I need a clearer picture. What's causing the delay, and what do you suggest?"
+      ],
+      positive:["because","problem","delay","finish","complete","could","would","by","solution","send","tomorrow","friday"],
+      model:"I've run into a technical problem with the data. Could I have until Friday to finish the report? I can send you the completed first section today.",
+      next:"Thanks for explaining. Friday should work. Please send me the first section today so I can review it."
+    },
+    {
+      culture:"🇲🇽 Mexico", title:"Meeting Your Friend's Family",
+      description:"You are visiting a classmate's family home for the first time.",
+      studentRole:"Visiting student", botRole:"Your classmate's welcoming aunt",
+      goal:"Greet the host warmly and respond appropriately to a personal welcome.", shortGoal:"Greet your host warmly",
+      situation:"Your classmate has invited you to a family lunch. Their aunt opens the door and welcomes you inside.",
+      opening:"Hello! You must be Alex's friend. Welcome! We're so happy you could come and join us today.",
+      trap:"A very brief or distant greeting may come across as unfriendly in a warm, relationship-focused setting. Show appreciation and interest without making assumptions.",
+      cues:["whatever","hi.","move","i don't care","hurry"],
+      reactions:[
+        "Oh! I hope you're feeling comfortable here. You seem a little distant. Is everything all right?",
+        "We are very happy to have you here! Did you have a difficult journey?"
+      ],
+      positive:["thank","lovely","pleasure","happy","nice","kind","invite","thank you"],
+      model:"Thank you for inviting me! It's lovely to meet you, and I'm very happy to be here.",
+      next:"That's so kind of you! Please come in. Lunch is almost ready."
+    },
+    {
+      culture:"🇰🇷 South Korea", title:"Speaking to a Senior Colleague",
+      description:"You are doing a short internship at a company in Seoul.",
+      studentRole:"Intern", botRole:"An experienced senior colleague",
+      goal:"Ask a senior colleague for help with a task in a respectful way.", shortGoal:"Ask a senior colleague for help",
+      situation:"You have been given a task, but one part of the instructions is unclear. Your senior colleague is checking some documents.",
+      trap:"Using overly casual language or sounding demanding with a senior colleague may seem disrespectful. A polite greeting and a considerate request are safer.",
+      opening:"Good afternoon. Are you making progress with the task I gave you?",
+      cues:["hey","tell me","help me now","what's this","you need to"],
+      reactions:[
+        "I see. Could you ask me a little more respectfully, please?",
+        "Certainly, but I'm in the middle of something. Could you explain politely what you need?"
+      ],
+      positive:["excuse me","sorry","could","would","please","thank","when you have time"],
+      model:"Excuse me, could I ask you a question about the task when you have a moment?",
+      next:"Of course. Which part would you like me to explain?"
+    },
+    {
+      culture:"🇦🇪 United Arab Emirates", title:"An Invitation for Coffee",
+      description:"You are visiting a local family with a friend.",
+      studentRole:"Guest", botRole:"Your friend's gracious host",
+      goal:"Respond politely when the host offers you Arabic coffee.", shortGoal:"Respond politely to hospitality",
+      situation:"You have just arrived at your friend's home. The host offers you a small cup of Arabic coffee.",
+      trap:"Rejecting hospitality too abruptly may sound dismissive. Acknowledge the kind offer; if you do not want any, decline warmly and appreciatively.",
+      cues:["no","don't want","do not want","that's disgusting","leave it"],
+      reactions:[
+        "Oh, of course. I hope the coffee isn't a problem. Would you prefer something else?",
+        "Please don't feel you have to, but I would be happy to offer you water or juice instead."
+      ],
+      positive:["thank","kind","appreciate","please","little","some","lovely"],
+      model:"Thank you, that's very kind of you. I'd love a little coffee, please.",
+      next:"You're very welcome. I hope you enjoy it!"
+    }
+  ];
+
+  const $ = id => document.getElementById(id);
+  let current = 0, turn = 0, history = [], reactionIndex = 0, ended = false;
+  const messages = $("messages");
+
+  function addMessage(text, who="bot") {
+    const div = document.createElement("div");
+    div.className = "msg " + (who === "student" ? "student" : "bot");
+    const sender = document.createElement("span");
+    sender.className = "sender";
+    sender.textContent = who === "student" ? "You" : "Local";
+    const body = document.createElement("span");
+    body.textContent = text;
+    div.append(sender, body);
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  function loadScenario(index) {
+    current = index % scenarios.length;
+    const s = scenarios[current];
+    turn = 0; history = []; reactionIndex = 0; ended = false;
+    $("cultureTag").textContent = s.culture;
+    $("scenarioTitle").textContent = s.title;
+    $("scenarioDescription").textContent = s.description;
+    $("studentRole").textContent = s.studentRole;
+    $("botRole").textContent = s.botRole;
+    $("studentGoalShort").textContent = s.shortGoal;
+    $("situation").textContent = s.situation;
+    $("scenarioNumber").textContent = String(current + 1);
+    $("feedback").innerHTML = "";
+    messages.innerHTML = "";
+    addMessage(s.opening);
+    $("studentInput").value = "";
+    $("studentInput").focus();
+  }
+  function includesAny(text, words) { return words.some(w => text.includes(w)); }
+  function respond(text) {
+    const s = scenarios[current];
+    const lower = text.toLowerCase();
+    turn++;
+    history.push(text);
+    const isRude = includesAny(lower, s.cues);
+    const isPolite = includesAny(lower, s.positive);
+    if (isRude) {
+      addMessage(s.reactions[reactionIndex % s.reactions.length]);
+      reactionIndex++;
+    } else if (isPolite && turn >= 1) {
+      addMessage(turn === 1 ? s.next : "Thank you for explaining. I understand. Is there anything else you'd like to ask?");
+    } else if (turn >= 3) {
+      addMessage("I see. Could you explain a little more, please? Try to make your request clear and considerate.");
+    } else {
+      const prompts = [
+        "I see. Could you tell me a little more?",
+        "Right. And how would you like to handle that?",
+        "Thank you for explaining. What would you suggest?"
+      ];
+      addMessage(prompts[Math.min(turn - 1, prompts.length - 1)]);
+    }
+  }
+  function hint() {
+    const s = scenarios[current];
+    const tips = {
+      "🇬🇧 United Kingdom":"Try beginning with appreciation. Then give a gentle reason for your response. A short, warm explanation can sound more natural than a blunt refusal.",
+      "🇯🇵 Japan":"Before asking your question, acknowledge the person and their time. A short, polite opener can make a request feel less abrupt.",
+      "🇺🇸 United States":"Be respectful but clear. State the problem, make a specific request, and offer a practical next step.",
+      "🇲🇽 Mexico":"A warm greeting and a sincere expression of thanks can help you build a friendly connection.",
+      "🇰🇷 South Korea":"Pay attention to the workplace relationship. Use a polite opener and ask whether this is a convenient moment.",
+      "🇦🇪 United Arab Emirates":"Acknowledge the host's generosity first. If you accept or decline, do so warmly and with appreciation."
+    };
+    addMessage(tips[s.culture] || "Think about the relationship, the setting, and how your words may sound to the other person.");
+  }
+  function analyze() {
+    const s = scenarios[current];
+    const all = history.join(" ").toLowerCase();
+    const polite = includesAny(all, s.positive);
+    const blunt = includesAny(all, s.cues);
+    const good = history.length
+      ? (polite ? "You used some considerate language and made an effort to keep the conversation going." : "You took part in the conversation and tried to communicate your goal.")
+      : "You haven't sent a reply yet, so there is no language sample to assess. Try the scenario first next time.";
+    const missed = blunt
+      ? "Some wording may sound too direct in this situation. The other person may feel uncomfortable or may not understand your intention."
+      : "Remember to consider the relationship and the local expectations. Politeness, tone, and clarity are all important.";
+    $("feedback").innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "feedback";
+    const h = document.createElement("h3"); h.textContent = "🌟 Your communication feedback";
+    const p1 = document.createElement("p"); p1.innerHTML = "<strong>1. What you did well:</strong> ";
+    p1.append(document.createTextNode(good));
+    const p2 = document.createElement("p"); p2.innerHTML = "<strong>2. Cultural point to remember:</strong> ";
+    p2.append(document.createTextNode(missed));
+    const p3 = document.createElement("p"); p3.innerHTML = "<strong>3. A useful phrase:</strong> ";
+    p3.append(document.createTextNode(s.model));
+    const p4 = document.createElement("p"); p4.textContent = "Use /new when you're ready to practise a different situation.";
+    card.append(h,p1,p2,p3,p4);
+    $("feedback").appendChild(card);
+    ended = true;
+    addMessage("Let's pause here. Your feedback is ready below. Type /new whenever you'd like another scenario.");
+  }
+  function send() {
+    const input = $("studentInput");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    if (text.toLowerCase() === "/new") { addMessage("/new","student"); loadScenario((current + 1) % scenarios.length); return; }
+    if (text.toLowerCase() === "/hint") { addMessage("/hint","student"); hint(); return; }
+    if (text.toLowerCase() === "/analyze") { addMessage("/analyze","student"); analyze(); return; }
+    addMessage(text,"student");
+    if (ended) { addMessage("This scenario has ended. Type /new to start another one."); return; }
+    respond(text);
+  }
+  $("sendButton").addEventListener("click", send);
+  $("hintButton").addEventListener("click", () => { addMessage("/hint","student"); hint(); });
+  $("analyzeButton").addEventListener("click", () => { addMessage("/analyze","student"); analyze(); });
+  $("newButton").addEventListener("click", () => { addMessage("/new","student"); loadScenario((current + 1) % scenarios.length); });
+  $("studentInput").addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+  });
+  loadScenario(0);
+})();
+</script>
+</body>
+</html>
